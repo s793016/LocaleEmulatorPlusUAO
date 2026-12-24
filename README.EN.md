@@ -42,7 +42,7 @@ It must be a Windows `.nls` file for the same code page as the locale's ANSI cod
 
 ## Limitations
 
-- Programs that bring their own code page tables, such as .NET, Firefox and Safari, do not use the system tables and are not affected.
+- Programs that bring their own code page tables, such as .NET and current web browsers (Chrome, Edge, Firefox, Safari), do not use the system tables and are not affected.
 - Programs that handle text as Unicode never use the system conversion, so nothing changes for them.
 - UAO only converts text. When a font lacks a character, Windows usually borrows it from another font, for ANSI programs too. Programs that draw their own text or ship bitmap fonts, such as some games, may still miss characters.
 - So far tested only on Windows 11, and only with test programs. Reports on real legacy programs are welcome.
