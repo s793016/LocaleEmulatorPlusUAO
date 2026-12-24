@@ -216,6 +216,9 @@ namespace
         if (req.profile.runWithSuspend) {
             args += L"--suspend ";
         }
+        if (!req.profile.codePageFile.empty()) {
+            args += L"--nls " + quoteCommandLineArg(req.profile.codePageFile) + L" ";
+        }
         args += quoteCommandLineArg(req.targetPath.wstring());
 
         const std::wstring combinedExtra = !req.profile.arguments.empty()
@@ -328,6 +331,18 @@ std::expected<LEP::LEPB, std::wstring> buildEnvironmentBlock(const Profile& prof
     if (!profile.daylightNameOverride.empty()) {
         copyWideFixed(env.DaylightNameOverride, profile.daylightNameOverride);
     }
+    if (!profile.codePageFile.empty()) {
+        std::error_code ec;
+        fs::path tablePath = (getAppDirectory() / profile.codePageFile).lexically_normal();
+        if (!fs::is_regular_file(tablePath, ec)) {
+            return std::unexpected(std::format(L"找不到自定义码表文件：{}", tablePath.wstring()));
+        }
+        const std::wstring table = tablePath.wstring();
+        if (table.size() >= std::size(env.CodePageFile)) {
+            return std::unexpected(std::format(L"自定义码表文件路径过长：{}", table));
+        }
+        copyWideFixed(env.CodePageFile, table);
+    }
 
     return env;
 }
@@ -372,7 +387,7 @@ std::expected<LaunchResult, std::wstring> launchTarget(const LaunchRequest& req)
             req.ownerWindow,
             L"当前配置勾选了「创建后保持挂起（CREATE_SUSPENDED）」。\n\n"
             L"点击「是」后程序将以挂起状态创建，等待你用调试器附加后手动恢复执行。",
-            L"Locale Emulator Plus",
+            L"Locale Emulator Plus UAO",
             MB_YESNO | MB_ICONINFORMATION);
         if (answer != IDYES) {
             return LaunchResult{};

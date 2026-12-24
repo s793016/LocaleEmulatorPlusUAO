@@ -1,7 +1,7 @@
 # Locale Emulator Plus English Language Pack
 
 [app]
-title = "Locale Emulator Plus"
+title = "Locale Emulator Plus UAO"
 ready = "Ready"
 error = "Error"
 info = "Information"
@@ -133,13 +133,14 @@ open_app_dir = "Open App Folder"
 check_update = "Check for Updates"
 update_checking = "Checking GitHub Releases..."
 update_latest = "You are already on the latest version"
+update_none = "No release has been published yet."
 update_failed = "Update check failed"
 update_found_status = "Update available"
 update_found_prefix = "New version available:"
 update_open_prompt = "Open the GitHub Releases page now?"
 
 [context_menu]
-root_title = "Locale Emulator Plus"
+root_title = "Locale Emulator Plus UAO"
 run_with_profile = "Run with \"{name}\""
 run_app_profile = "Run with this app's profile"
 run_app_profile_named = "Run with app profile \"{name}\""

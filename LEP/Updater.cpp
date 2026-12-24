@@ -23,16 +23,19 @@ namespace
         }
     };
 
-    std::array<int, 3> parseSemver(std::wstring_view text)
+    // 第 4 段为 "-uao.N" 的修订号；没有该后缀时为 0
+    std::array<int, 4> parseVersion(std::wstring_view text)
     {
         while (!text.empty() && (text.front() == L'v' || text.front() == L'V' || text.front() == L' ')) {
             text.remove_prefix(1);
         }
-        std::array<int, 3> parts{ 0, 0, 0 };
+        constexpr std::wstring_view kRevisionPrefix = L"-uao.";
+        std::array<int, 4> parts{ 0, 0, 0, 0 };
         size_t partIdx = 0;
         int cur = 0;
         bool hasDigit = false;
-        for (const wchar_t ch : text) {
+        for (size_t i = 0; i < text.size(); ++i) {
+            const wchar_t ch = text[i];
             if (ch >= L'0' && ch <= L'9') {
                 cur = cur * 10 + (ch - L'0');
                 hasDigit = true;
@@ -42,11 +45,17 @@ namespace
                 cur = 0;
                 hasDigit = false;
             }
+            else if (partIdx == 2 && hasDigit && text.substr(i).starts_with(kRevisionPrefix)) {
+                parts[partIdx++] = cur;
+                cur = 0;
+                hasDigit = false;
+                i += kRevisionPrefix.size() - 1;
+            }
             else {
                 break;
             }
         }
-        if (hasDigit && partIdx < 3) {
+        if (hasDigit && partIdx < parts.size()) {
             parts[partIdx] = cur;
         }
         return parts;
@@ -99,7 +108,7 @@ std::expected<ReleaseUpdateInfo, std::wstring> checkGithubReleaseUpdate(
     const std::wstring_view repo,
     const std::wstring_view currentVersion)
 {
-    const std::wstring userAgent = std::format(L"LocaleEmulatorPlus/{}", currentVersion);
+    const std::wstring userAgent = std::format(L"LocaleEmulatorPlusUAO/{}", currentVersion);
 
     // Win8.1+ 优先使用自动代理（遵循系统/浏览器代理），Win7 自动降级为 DEFAULT_PROXY
     constexpr DWORD kAccessAutoProxy = 4; // WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY
@@ -142,6 +151,10 @@ std::expected<ReleaseUpdateInfo, std::wstring> checkGithubReleaseUpdate(
         WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
         WINHTTP_HEADER_NAME_BY_INDEX,
         &statusCode, &statusSize, WINHTTP_NO_HEADER_INDEX);
+    if (statusCode == 404) {
+        // 仓库尚未发布任何正式版本
+        return ReleaseUpdateInfo{};
+    }
     if (statusCode != 200) {
         return std::unexpected(std::format(L"GitHub API 返回 HTTP {}", statusCode));
     }
@@ -174,8 +187,8 @@ std::expected<ReleaseUpdateInfo, std::wstring> checkGithubReleaseUpdate(
         latestVer.erase(latestVer.begin());
     }
 
-    const auto curParts = parseSemver(currentVersion);
-    const auto latestParts = parseSemver(latestVer);
+    const auto curParts = parseVersion(currentVersion);
+    const auto latestParts = parseVersion(latestVer);
     const bool hasUpdate = latestParts > curParts;
 
     return ReleaseUpdateInfo{

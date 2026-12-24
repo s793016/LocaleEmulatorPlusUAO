@@ -31,6 +31,7 @@ struct Profile
     std::optional<uint32_t> fontCharset;
     std::wstring standardNameOverride;
     std::wstring daylightNameOverride;
+    std::wstring codePageFile; // 自定义 NLS 码表（对应 ansiCodePage）；相对路径以 LEP 所在目录为基准
 };
 
 struct AppProfileEntry

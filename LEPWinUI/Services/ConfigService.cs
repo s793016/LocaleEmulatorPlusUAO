@@ -113,6 +113,7 @@ public static class ConfigService
         p.FontCharset = GetOptionalUInt(tbl, "font_charset", allowZero: true);
         p.StandardNameOverride = GetString(tbl, "standard_name_override", "");
         p.DaylightNameOverride = GetString(tbl, "daylight_name_override", "");
+        p.CodePageFile = GetString(tbl, "code_page_file", "");
         return p;
     }
 
@@ -141,6 +142,7 @@ public static class ConfigService
         if (p.FontCharset.HasValue) tbl["font_charset"] = (long)p.FontCharset.Value;
         if (!string.IsNullOrEmpty(p.StandardNameOverride)) tbl["standard_name_override"] = p.StandardNameOverride;
         if (!string.IsNullOrEmpty(p.DaylightNameOverride)) tbl["daylight_name_override"] = p.DaylightNameOverride;
+        if (!string.IsNullOrEmpty(p.CodePageFile)) tbl["code_page_file"] = p.CodePageFile;
         return tbl;
     }
 

@@ -33,15 +33,19 @@ void MainWindow::buildShellTab(const HWND page)
         innerX + s(468), y + s(70), s(196), s(28), kIdShellClassicAllUninstallBtn);
     y += s(148);
 
-    // 2. Windows 11 一级右键菜单（MSIX 稀疏包 / Store 自动托管）
-    createGroupBox(page, m_boldFont, m_i18n.tr("shell_menu", "win11_group"), margin, y, boxW, s(146));
-    m_shellWin11Status = createLabel(page, m_boldFont, L"", innerX, y + s(26), boxW - s(28), s(22), kIdShellWin11Status);
-    m_shellWin11InstallBtn = createButton(page, m_boldFont, m_i18n.tr("shell_menu", "install_win11"),
-        innerX, y + s(54), s(240), s(30), kIdShellWin11InstallBtn);
-    m_shellWin11UninstallBtn = createButton(page, m_font, m_i18n.tr("shell_menu", "uninstall_win11"),
-        innerX + s(252), y + s(54), s(220), s(30), kIdShellWin11UninstallBtn);
-    createLabel(page, m_font, m_i18n.tr("shell_menu", "win11_hint"), innerX, y + s(92), boxW - s(28), s(46));
-    y += s(160);
+    // 2. Windows 11 一级右键菜单（MSIX 稀疏包 / Store 自动托管）；未随附稀疏包且未安装时不显示
+    const ContextMenuStatus st = queryContextMenuStatus(m_appDir);
+    std::error_code ec;
+    if (st.packagedStoreMode || st.win11SparseInstalled || fs::is_regular_file(m_appDir / L"LEPShellExt.msix", ec)) {
+        createGroupBox(page, m_boldFont, m_i18n.tr("shell_menu", "win11_group"), margin, y, boxW, s(146));
+        m_shellWin11Status = createLabel(page, m_boldFont, L"", innerX, y + s(26), boxW - s(28), s(22), kIdShellWin11Status);
+        m_shellWin11InstallBtn = createButton(page, m_boldFont, m_i18n.tr("shell_menu", "install_win11"),
+            innerX, y + s(54), s(240), s(30), kIdShellWin11InstallBtn);
+        m_shellWin11UninstallBtn = createButton(page, m_font, m_i18n.tr("shell_menu", "uninstall_win11"),
+            innerX + s(252), y + s(54), s(220), s(30), kIdShellWin11UninstallBtn);
+        createLabel(page, m_font, m_i18n.tr("shell_menu", "win11_hint"), innerX, y + s(92), boxW - s(28), s(46));
+        y += s(160);
+    }
 
     // 3. 辅助工具卡片（一键重启资源管理器）
     createGroupBox(page, m_boldFont, m_i18n.tr("shell_menu", "tools_group"), margin, y, boxW, s(100));
@@ -69,6 +73,9 @@ void MainWindow::refreshShellTab()
         : m_i18n.tr("shell_menu", "status_not_installed"));
     EnableWindow(m_shellAllUninstallBtn, st.classicAllUsers);
 
+    if (!m_shellWin11Status) {
+        return;
+    }
     if (st.packagedStoreMode) {
         setControlText(m_shellWin11Status, m_i18n.tr("shell_menu", "status_store_managed"));
         EnableWindow(m_shellWin11InstallBtn, FALSE);

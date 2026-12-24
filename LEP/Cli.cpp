@@ -57,7 +57,7 @@ namespace
 
     std::wstring buildHelpText()
     {
-        return L"Locale Emulator Plus " LEP_APP_VERSION_WSTR L"\n\n"
+        return L"Locale Emulator Plus UAO " LEP_APP_VERSION_WSTR L"\n\n"
             L"用法：\n"
             L"  LEP.exe\n"
             L"      打开图形界面。\n\n"
@@ -70,6 +70,7 @@ namespace
             L"      --tz <时区ID>         临时覆盖时区（如 \"Tokyo Standard Time\"）\n"
             L"      --reg <0|1|2>         注册表重定向模式\n"
             L"      --ui <0|1|2>          界面语言模拟模式\n"
+            L"      --nls <文件>          使用自定义 NLS 码表文件（须与区域的 ANSI 代码页相同）\n"
             L"      --admin               以管理员权限运行\n"
             L"      --suspend             以 CREATE_SUSPENDED 挂起创建\n"
             L"      --wait                等待目标进程退出并返回其退出码\n\n"
@@ -77,8 +78,8 @@ namespace
             L"      打开该程序的专属配置编辑窗口。\n\n"
             L"  LEP.exe shortcut <目标程序> [--profile <名称> | --app-profile <名称>] [--out <lnk路径>] [-- 透传参数...]\n"
             L"      直接创建桌面或指定路径的快捷方式。\n\n"
-            L"  LEP.exe install [--all-users] [--win11]\n"
-            L"  LEP.exe uninstall [--all-users] [--win11]\n"
+            L"  LEP.exe install [--all-users]\n"
+            L"  LEP.exe uninstall [--all-users]\n"
             L"      安装或卸载右键菜单。\n\n"
             L"  LEP.exe list-profiles\n"
             L"      列出当前全部全局配置名称。\n";
@@ -95,6 +96,7 @@ namespace
         std::optional<std::wstring> appProfileName;
         std::optional<std::wstring> overrideLocale;
         std::optional<std::wstring> overrideTz;
+        std::optional<std::wstring> overrideNls;
         std::optional<int> overrideReg;
         std::optional<int> overrideUi;
         std::optional<bool> overrideAdmin;
@@ -131,6 +133,9 @@ namespace
             else if (arg == L"--ui" && i + 1 < args.size()) {
                 overrideUi = std::clamp((int)wcstol(args[++i].c_str(), nullptr, 10), 0, 2);
             }
+            else if (arg == L"--nls" && i + 1 < args.size()) {
+                overrideNls = args[++i];
+            }
             else if (arg == L"--admin") {
                 overrideAdmin = true;
             }
@@ -152,7 +157,7 @@ namespace
         }
 
         if (targetPath.empty()) {
-            writeConsoleOrMessageBox(L"Locale Emulator Plus", L"缺少目标程序路径。\n\n" + buildHelpText(), true);
+            writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", L"缺少目标程序路径。\n\n" + buildHelpText(), true);
             return 2;
         }
 
@@ -160,7 +165,7 @@ namespace
         if (appProfileName) {
             const auto found = findAppProfileByName(targetPath, cfg, *appProfileName);
             if (!found) {
-                writeConsoleOrMessageBox(L"Locale Emulator Plus",
+                writeConsoleOrMessageBox(L"Locale Emulator Plus UAO",
                     std::format(L"找不到该程序名为「{}」的专属配置。", *appProfileName), true);
                 return 3;
             }
@@ -169,7 +174,7 @@ namespace
         else if (profileName) {
             const auto found = findGlobalProfileByName(cfg, *profileName);
             if (!found) {
-                writeConsoleOrMessageBox(L"Locale Emulator Plus",
+                writeConsoleOrMessageBox(L"Locale Emulator Plus UAO",
                     std::format(L"找不到名为「{}」的全局配置。", *profileName), true);
                 return 3;
             }
@@ -184,6 +189,7 @@ namespace
 
         if (overrideLocale) activeProfile.locale = *overrideLocale;
         if (overrideTz) activeProfile.timezone = *overrideTz;
+        if (overrideNls) activeProfile.codePageFile = *overrideNls;
         if (overrideReg) activeProfile.registryRedirection = *overrideReg;
         if (overrideUi) activeProfile.uiLanguageMode = *overrideUi;
         if (overrideAdmin) activeProfile.runAsAdmin = *overrideAdmin;
@@ -198,7 +204,7 @@ namespace
             .confirmSuspended = !waitForExit,
         });
         if (!launchRes) {
-            writeConsoleOrMessageBox(L"Locale Emulator Plus", launchRes.error(), true);
+            writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", launchRes.error(), true);
             return 1;
         }
         return waitForExit ? (int)launchRes->exitCode : 0;
@@ -236,7 +242,7 @@ namespace
         }
 
         if (targetPath.empty()) {
-            writeConsoleOrMessageBox(L"Locale Emulator Plus", L"shortcut 命令缺少目标程序路径。", true);
+            writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", L"shortcut 命令缺少目标程序路径。", true);
             return 2;
         }
 
@@ -255,10 +261,10 @@ namespace
             .extraArguments = extraArgs,
         });
         if (!res) {
-            writeConsoleOrMessageBox(L"Locale Emulator Plus", res.error(), true);
+            writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", res.error(), true);
             return 1;
         }
-        writeConsoleOrMessageBox(L"Locale Emulator Plus", L"快捷方式已创建：\n" + res->wstring(), false);
+        writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", L"快捷方式已创建：\n" + res->wstring(), false);
         return 0;
     }
 }
@@ -272,12 +278,12 @@ CliDispatchResult dispatchCommandLine(const std::vector<std::wstring>& args, con
     const std::wstring cmd = toLowerW(args[1]);
 
     if (cmd == L"--help" || cmd == L"-h" || cmd == L"help" || cmd == L"/?") {
-        writeConsoleOrMessageBox(L"Locale Emulator Plus", buildHelpText(), false);
+        writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", buildHelpText(), false);
         return CliDispatchResult{ .guiMode = GuiStartMode::None, .exitCode = 0 };
     }
 
     if (cmd == L"--version" || cmd == L"-v" || cmd == L"version") {
-        writeConsoleOrMessageBox(L"Locale Emulator Plus", L"Locale Emulator Plus " LEP_APP_VERSION_WSTR, false);
+        writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", L"Locale Emulator Plus UAO " LEP_APP_VERSION_WSTR, false);
         return CliDispatchResult{ .guiMode = GuiStartMode::None, .exitCode = 0 };
     }
 
@@ -344,7 +350,7 @@ CliDispatchResult dispatchCommandLine(const std::vector<std::wstring>& args, con
             ? (win11 ? installWin11SparsePackage(appDir) : installClassicContextMenu(appDir, allUsers))
             : (win11 ? uninstallWin11SparsePackage(appDir) : uninstallClassicContextMenu(allUsers));
         if (!res) {
-            writeConsoleOrMessageBox(L"Locale Emulator Plus", res.error(), true);
+            writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", res.error(), true);
             return CliDispatchResult{ .guiMode = GuiStartMode::None, .exitCode = 1 };
         }
         return CliDispatchResult{ .guiMode = GuiStartMode::None, .exitCode = 0 };
@@ -357,7 +363,7 @@ CliDispatchResult dispatchCommandLine(const std::vector<std::wstring>& args, con
         for (const auto& p : cfg.profiles) {
             text += std::format(L"- {} (locale={}, tz={})\n", p.name, p.locale, p.timezone);
         }
-        writeConsoleOrMessageBox(L"Locale Emulator Plus", text, false);
+        writeConsoleOrMessageBox(L"Locale Emulator Plus UAO", text, false);
         return CliDispatchResult{ .guiMode = GuiStartMode::None, .exitCode = 0 };
     }
 
@@ -370,7 +376,7 @@ CliDispatchResult dispatchCommandLine(const std::vector<std::wstring>& args, con
         };
     }
 
-    writeConsoleOrMessageBox(L"Locale Emulator Plus",
+    writeConsoleOrMessageBox(L"Locale Emulator Plus UAO",
         std::format(L"未知命令或找不到文件：{}\n\n{}", args[1], buildHelpText()), true);
     return CliDispatchResult{ .guiMode = GuiStartMode::None, .exitCode = 2 };
 }

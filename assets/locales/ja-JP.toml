@@ -1,7 +1,7 @@
 # Locale Emulator Plus 日本語言語パック
 
 [app]
-title = "Locale Emulator Plus"
+title = "Locale Emulator Plus UAO"
 ready = "準備完了"
 error = "エラー"
 info = "情報"
@@ -133,13 +133,14 @@ open_app_dir = "アプリフォルダを開く"
 check_update = "更新を確認"
 update_checking = "GitHub Releases を確認中..."
 update_latest = "最新バージョンです"
+update_none = "まだリリースが公開されていません。"
 update_failed = "更新の確認に失敗しました"
 update_found_status = "新しいバージョンがあります"
 update_found_prefix = "新しいバージョンが見つかりました："
 update_open_prompt = "GitHub Releases ページを開きますか？"
 
 [context_menu]
-root_title = "Locale Emulator Plus"
+root_title = "Locale Emulator Plus UAO"
 run_with_profile = "「{name}」で実行"
 run_app_profile = "このアプリの専用設定で実行"
 run_app_profile_named = "専用設定「{name}」で実行"

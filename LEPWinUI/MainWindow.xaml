@@ -26,7 +26,7 @@
                     Height="20" />
                 <TextBlock
                     x:Name="TitleBarText"
-                    Text="Locale Emulator Plus"
+                    Text="Locale Emulator Plus UAO"
                     FontSize="13"
                     FontWeight="SemiBold"
                     VerticalAlignment="Center" />

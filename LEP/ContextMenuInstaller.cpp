@@ -316,7 +316,7 @@ std::expected<void, std::wstring> installClassicContextMenu(const fs::path& appD
     }
 
     // SubCommands 为空字符串是 Win7/Win10 经典菜单渲染 ExplorerCommandHandler 级联子菜单的必要键
-    if (auto res = setRegStringValue(root, kShellVerbRegPath, L"MUIVerb", L"Locale Emulator Plus"); !res) {
+    if (auto res = setRegStringValue(root, kShellVerbRegPath, L"MUIVerb", L"Locale Emulator Plus UAO"); !res) {
         return res;
     }
     if (auto res = setRegStringValue(root, kShellVerbRegPath, L"Icon", exePath.wstring() + L",0"); !res) {

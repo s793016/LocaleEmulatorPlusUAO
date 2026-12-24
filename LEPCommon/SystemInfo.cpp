@@ -536,18 +536,53 @@ std::vector<LocaleEntry> enumerateLocales()
             return a.displayName < b.displayName;
         });
 
+    // 随附 UAO 码表时，在 zh-TW 之后提供「補完計畫」条目
+    constexpr std::wstring_view kUaoTable = L"c_uao.nls";
+    std::error_code ec;
+    if (const auto it = std::ranges::find_if(all, [](const LocaleEntry& e) { return equalsIgnoreCaseW(e.localeName, L"zh-TW"); });
+        it != all.end() && fs::is_regular_file(getAppDirectory() / kUaoTable, ec))
+    {
+        LocaleEntry uao = *it;
+        uao.displayName = L"繁體中文 (補完計畫) [zh-TW | CP-UAO]";
+        uao.codePageFile = kUaoTable;
+        all.insert(it + 1, std::move(uao));
+    }
+
     return all;
 }
 
-int findLocaleIndex(const std::span<const LocaleEntry> locales, const std::wstring_view localeName)
+std::wstring codePageFileForSelection(
+    const std::span<const LocaleEntry> locales,
+    const LocaleEntry& selected,
+    const std::wstring_view previousLocale,
+    const std::wstring_view previousFile)
+{
+    if (!selected.codePageFile.empty()) {
+        return selected.codePageFile;
+    }
+    const bool listed = std::ranges::any_of(locales, [&](const LocaleEntry& e)
+        {
+            return !e.codePageFile.empty() && equalsIgnoreCaseW(e.codePageFile, previousFile);
+        });
+    return listed || !equalsIgnoreCaseW(selected.localeName, previousLocale) ? std::wstring{} : std::wstring(previousFile);
+}
+
+int findLocaleIndex(const std::span<const LocaleEntry> locales, const std::wstring_view localeName, const std::wstring_view codePageFile)
 {
     const std::wstring trimmed = trimW(localeName);
     if (locales.empty() || trimmed.empty()) {
         return -1;
     }
 
+    if (!codePageFile.empty()) {
+        for (size_t i = 0; i < locales.size(); ++i) {
+            if (equalsIgnoreCaseW(locales[i].localeName, trimmed) && equalsIgnoreCaseW(locales[i].codePageFile, codePageFile)) {
+                return (int)i;
+            }
+        }
+    }
     for (size_t i = 0; i < locales.size(); ++i) {
-        if (equalsIgnoreCaseW(locales[i].localeName, trimmed)) {
+        if (locales[i].codePageFile.empty() && equalsIgnoreCaseW(locales[i].localeName, trimmed)) {
             return (int)i;
         }
     }

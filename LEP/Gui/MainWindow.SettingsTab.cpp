@@ -103,6 +103,10 @@ void MainWindow::handleUpdateCheckDone(const LPARAM lParam)
             ShellExecuteW(m_hwnd, L"open", info.releaseUrl.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
         }
     }
+    else if (info.latestVersion.empty()) {
+        setStatus(m_i18n.tr("settings", "update_none"));
+        MessageBoxW(m_hwnd, m_i18n.tr("settings", "update_none").c_str(), m_i18n.tr("app", "info").c_str(), MB_OK | MB_ICONINFORMATION);
+    }
     else {
         setStatus(m_i18n.tr("settings", "update_latest"));
         MessageBoxW(m_hwnd,
@@ -163,7 +167,7 @@ bool MainWindow::handleSettingsCommand(const WORD id, const WORD notifyCode)
         std::thread([targetHwnd]()
             {
                 auto* pRes = new std::expected<ReleaseUpdateInfo, std::wstring>(
-                    checkGithubReleaseUpdate(L"julixian", L"LocaleEmulatorPlus", LEP_APP_VERSION_WSTR));
+                    checkGithubReleaseUpdate(LEP_UPDATE_OWNER_WSTR, LEP_UPDATE_REPO_WSTR, LEP_APP_VERSION_WSTR));
                 if (!PostMessageW(targetHwnd, kMsgUpdateCheckDone, 0, (LPARAM)pRes)) {
                     delete pRes;
                 }

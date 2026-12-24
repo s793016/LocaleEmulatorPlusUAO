@@ -77,6 +77,7 @@ public sealed class I18nService
         {
             new() { Code = "auto", DisplayName = "跟随系统 / Follow System" },
             new() { Code = "zh-CN", DisplayName = "简体中文" },
+            new() { Code = "zh-TW", DisplayName = "繁體中文" },
             new() { Code = "en-US", DisplayName = "English" },
             new() { Code = "ja-JP", DisplayName = "日本語" },
         };
@@ -103,6 +104,7 @@ public sealed class I18nService
             return requested;
         }
         string ui = CultureInfo.CurrentUICulture.Name;
+        if (ui.StartsWith("zh-Hant", StringComparison.OrdinalIgnoreCase) || ui is "zh-TW" or "zh-HK" or "zh-MO") return "zh-TW";
         if (ui.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) return "zh-CN";
         if (ui.StartsWith("ja", StringComparison.OrdinalIgnoreCase)) return "ja-JP";
         return "en-US";

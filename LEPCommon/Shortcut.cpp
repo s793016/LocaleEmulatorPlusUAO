@@ -91,7 +91,7 @@ std::expected<fs::path, std::wstring> createShortcut(const ShortcutRequest& req)
         : std::nullopt;
     const std::wstring args = buildLaunchArguments(req.targetPath, profView, req.extraArguments, appProfView);
     const std::wstring desc = req.description.empty()
-        ? std::format(L"使用 Locale Emulator Plus 运行 {}", req.targetPath.filename().wstring())
+        ? std::format(L"使用 Locale Emulator Plus UAO 运行 {}", req.targetPath.filename().wstring())
         : req.description;
     const fs::path workDir = req.targetPath.parent_path();
 

@@ -35,6 +35,7 @@ public sealed class LepProfile
     public uint? FontCharset { get; set; }
     public string StandardNameOverride { get; set; } = "";
     public string DaylightNameOverride { get; set; } = "";
+    public string CodePageFile { get; set; } = "";
 
     public LepProfile Clone() => new()
     {
@@ -53,6 +54,7 @@ public sealed class LepProfile
         FontCharset = FontCharset,
         StandardNameOverride = StandardNameOverride,
         DaylightNameOverride = DaylightNameOverride,
+        CodePageFile = CodePageFile,
     };
 
     public override string ToString() => Name;

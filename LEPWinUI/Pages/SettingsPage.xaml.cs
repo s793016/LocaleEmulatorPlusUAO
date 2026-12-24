@@ -15,8 +15,8 @@ namespace LEPWinUI.Pages;
 
 public sealed partial class SettingsPage : Page
 {
-    private const string LatestReleaseApiUrl = "https://api.github.com/repos/julixian/LocaleEmulatorPlus/releases/latest";
-    private const string ReleasesFallbackUrl = "https://github.com/julixian/LocaleEmulatorPlus/releases";
+    private const string LatestReleaseApiUrl = "https://api.github.com/repos/s793016/LocaleEmulatorPlusUAO/releases/latest";
+    private const string ReleasesFallbackUrl = "https://github.com/s793016/LocaleEmulatorPlusUAO/releases";
 
     private static readonly HttpClient UpdateHttpClient = CreateHttpClient();
 
@@ -26,7 +26,7 @@ public sealed partial class SettingsPage : Page
     private static HttpClient CreateHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"LocaleEmulatorPlus/{SystemService.AppVersion}");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"LocaleEmulatorPlusUAO/{SystemService.AppVersion}");
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         return client;
     }
@@ -139,7 +139,7 @@ public sealed partial class SettingsPage : Page
     private void OpenAppDirBtn_Click(object sender, RoutedEventArgs e) =>
         OpenFolder(_state.AppDir, ensureExists: false);
 
-    private static (int Major, int Minor, int Patch) ParseSemver(string text)
+    private static (int Major, int Minor, int Patch, int Revision) ParseVersion(string text)
     {
         ReadOnlySpan<char> span = text.AsSpan().Trim();
         while (!span.IsEmpty && (span[0] == 'v' || span[0] == 'V'))
@@ -147,12 +147,14 @@ public sealed partial class SettingsPage : Page
             span = span[1..];
         }
 
-        int[] parts = [0, 0, 0];
+        const string revisionPrefix = "-uao.";
+        int[] parts = [0, 0, 0, 0];
         int partIdx = 0;
         int cur = 0;
         bool hasDigit = false;
-        foreach (char ch in span)
+        for (int i = 0; i < span.Length; i++)
         {
+            char ch = span[i];
             if (ch >= '0' && ch <= '9')
             {
                 cur = cur * 10 + (ch - '0');
@@ -164,16 +166,23 @@ public sealed partial class SettingsPage : Page
                 cur = 0;
                 hasDigit = false;
             }
+            else if (partIdx == 2 && hasDigit && span[i..].StartsWith(revisionPrefix, StringComparison.Ordinal))
+            {
+                parts[partIdx++] = cur;
+                cur = 0;
+                hasDigit = false;
+                i += revisionPrefix.Length - 1;
+            }
             else
             {
                 break;
             }
         }
-        if (hasDigit && partIdx < 3)
+        if (hasDigit && partIdx < parts.Length)
         {
             parts[partIdx] = cur;
         }
-        return (parts[0], parts[1], parts[2]);
+        return (parts[0], parts[1], parts[2], parts[3]);
     }
 
     private async void CheckUpdateBtn_Click(object sender, RoutedEventArgs e)
@@ -187,6 +196,12 @@ public sealed partial class SettingsPage : Page
         try
         {
             using HttpResponseMessage resp = await UpdateHttpClient.GetAsync(LatestReleaseApiUrl);
+            if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                // 仓库尚未发布任何正式版本
+                FeedbackBar.Message = i18n.Tr("settings", "update_none");
+                return;
+            }
             if (!resp.IsSuccessStatusCode)
             {
                 throw new HttpRequestException($"HTTP {(int)resp.StatusCode}");
@@ -208,7 +223,7 @@ public sealed partial class SettingsPage : Page
                 ? urlEl.GetString()!
                 : ReleasesFallbackUrl;
 
-            bool hasUpdate = ParseSemver(latestVer).CompareTo(ParseSemver(SystemService.AppVersion)) > 0;
+            bool hasUpdate = ParseVersion(latestVer).CompareTo(ParseVersion(SystemService.AppVersion)) > 0;
             if (hasUpdate)
             {
                 FeedbackBar.Severity = InfoBarSeverity.Success;

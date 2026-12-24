@@ -83,7 +83,7 @@ public sealed partial class MainWindow : Window
 
     private void ConfigureWindowChrome()
     {
-        Title = $"Locale Emulator Plus v{SystemService.AppVersion}";
+        Title = $"Locale Emulator Plus UAO v{SystemService.AppVersion}";
         VersionBadgeText.Text = $"v{SystemService.AppVersion}";
 
         ExtendsContentIntoTitleBar = true;
@@ -124,7 +124,7 @@ public sealed partial class MainWindow : Window
         var i18n = _state.I18n;
         TitleBarText.Text = SystemService.IsPackagedApp()
             ? "LEP Locale Switcher"
-            : i18n.Tr("app", "title", "Locale Emulator Plus");
+            : i18n.Tr("app", "title", "Locale Emulator Plus UAO");
         Title = $"{TitleBarText.Text} v{SystemService.AppVersion}";
         NavLaunchItem.Content = i18n.Tr("tabs", "launch", "启动与快捷方式");
         NavProfilesItem.Content = i18n.Tr("tabs", "profiles", "配置管理");

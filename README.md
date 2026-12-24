@@ -1,158 +1,127 @@
-# LocaleEmulatorPlus
+# LocaleEmulatorPlusUAO
 
-简体中文 | [English](README.EN.md)
+繁體中文 | [English](README.EN.md)
 
-<img src="img/icon.png" width="128" alt="LocaleEmulatorPlus" />
+<img src="img/icon.png" width="128" alt="LocaleEmulatorPlusUAO" />
 
-LocaleEmulatorPlus（LEP）是一款面向 Windows 的按应用区域、代码页、字体、界面语言与时区模拟启动工具。
+讓舊的 Big5 程式用上 **Unicode 補完計畫（UAO）** 字碼表，不必替換系統檔案，也不必重新開機。
 
-3.0.0 起彻底告别 .NET Framework 遗留代码，底层重写为**纯原生 C++23**（`/MT` 静态链接、零外部运行库依赖），提供 **Microsoft Store 版（Fluent / WinUI 3）**、**Fluent 便携版（WinUI 3）** 与 **原生 Win32 便携版** 三种发行形态。原生进程注入核心位于 [LocaleEmulatorPlus-Core](https://github.com/julixian/LocaleEmulatorPlus-Core)。
+本專案是 [LocaleEmulatorPlus](https://github.com/julixian/LocaleEmulatorPlus)（LEP）的分支。LEP 能讓個別程式在指定的地區、字碼頁、字型、介面語言與時區下執行；本分支加上「換用自訂字碼表」的能力，並附上 UAO 字碼表與繁體中文介面。
 
-本项目源自 [Locale Emulator](https://github.com/xupefei/Locale-Emulator) 与 [Locale Emulator Core](https://github.com/xupefei/Locale-Emulator-Core)。
+| 原廠 CP950 | UAO |
+| :---: | :---: |
+| <img src="img/uao_test_off.png" width="420" alt="原廠字碼表：日文與部分漢字顯示不出來" /> | <img src="img/uao_test_on.png" width="420" alt="UAO 字碼表：兩格內容一致" /> |
 
----
+## 為什麼要做成這樣
 
-## 版本对比
+以前的 UAO 是直接替換系統的 `c_950.nls`。現在的 Windows 對系統檔案保護越來越嚴，這個做法風險高，移除也麻煩。
 
-三个版本底层共用同一套原生组件（`LEP.exe` 启动器、`LEPShellExt.dll` 右键菜单、`LEPHelper_x86.exe` 32 位桥接器、Core DLL）、同一份 TOML 配置格式和语言包。通过右键菜单直接运行目标程序时均由原生 `LEP.exe` 直接启动，无需拉起 WinUI 3 界面。
+本專案只在啟動目標程式時，替**那一個程式**換上 UAO 字碼表：
 
-| 对比项 | Microsoft Store 版（Fluent / WinUI 3） | Fluent 便携版（WinUI 3） | 原生便携版（Win32） |
-| :--- | :--- | :--- | :--- |
-| **适用系统** | Windows 10 (2004+) / Windows 11 (x64) | Windows 10 (2004+) / Windows 11 (x64) | Windows 7 SP1 – Windows 11 (x64) |
-| **界面与体积** | WinUI 3 + Mica 云母材质，随系统深浅色 | WinUI 3 + Mica，自包含运行库，压缩包约 `67 MB` | 纯原生 Win32，压缩包约 `1.6 MB`，零依赖 |
-| **Win11 一级右键菜单** | 安装即自动托管，免证书、免稀疏包 | 一键启用（内置 MSIX 稀疏包） | 一键启用（内置 MSIX 稀疏包） |
-| **配置文件位置** | `%LOCALAPPDATA%\Packages\...\LocalState\config.toml` | 默认程序同目录 `config.toml`（只读时回退 LocalAppData） | 默认程序同目录 `config.toml`（只读时回退 LocalAppData） |
-| **更新方式** | Microsoft Store 自动更新 | 「设置与关于」内手动检查 GitHub Releases | 「设置与关于」内手动检查 GitHub Releases |
+- 系統檔案與其他程式完全不受影響
+- 不想用了，解除右鍵選單再刪掉資料夾即可
+- 32 位元與 64 位元程式都支援，由它啟動的子程式也會一併套用
 
-### 界面预览
+## 使用方式
 
-**WinUI 3 Fluent 版（Microsoft Store / Fluent 便携版）**
+1. 到 [Releases](https://github.com/s793016/LocaleEmulatorPlusUAO/releases) 下載壓縮檔，解壓縮到固定的資料夾。
+2. 執行 `LEP.exe`，在「右鍵選單」頁按「為目前使用者安裝」。
+3. 對舊程式按右鍵 → `Locale Emulator Plus UAO` → 用「繁體中文 UAO」執行。Windows 11 要先按「顯示其他選項」。
 
-<img src="img/ui_fluent_cn.png" width="760" alt="LocaleEmulatorPlus WinUI 3 Fluent UI" />
+<img src="img/menu_uao.png" width="560" alt="右鍵選單" />
 
-**原生便携版（Win32）**
+不確定有沒有生效，可以用同樣的方式執行附帶的 `UAO-Test.exe`：上格是圖片，下格是經由 Windows ANSI API 轉碼的文字，兩格一致就表示 UAO 有效。
 
-<img src="img/ui_win32.png" width="680" alt="LocaleEmulatorPlus Native Win32 UI" />
+### 設定檔
 
----
+內建「繁體中文 UAO」（UAO 字碼表）與「繁體中文 (台灣)」（原廠字碼表），另有日文、簡體中文、韓文。自訂設定檔時，在「地區與字碼頁」選擇 **繁體中文 (補完計畫) [zh-TW | CP-UAO]** 即可。
 
-## 核心特性
+<img src="img/ui_uao.png" width="680" alt="設定檔管理" />
 
-- **x64 主体 + 全架构目标支持**：主程序与 Shell 扩展均为 x64 原生实现，通过极简 32 位桥接器 `LEPHelper_x86.exe` 无缝启动 x86 目标程序。
-- **Windows 7 – Windows 11 右键菜单全覆盖**：原生 COM `IExplorerCommand` 实现，支持 Win7/10 经典菜单与 Win11 新版一级右键菜单（含 Windows 11 26H2「个性化 → 上下文菜单」开关自动置顶）。
-- **清晰直觉的每程序配置流程**：
-  - 右键菜单动态感知目标是否已有专属配置：未创建时仅显示「为此程序创建专属配置...」，创建后自动切换为「使用此程序的专属配置运行」与「编辑此程序的专属配置...」。
-  - 编辑器严格分离「保存配置」「保存并运行」「创建快捷方式」，保存不会意外启动目标程序。
-  - 目标目录位于只读介质（ISO 镜像、光盘）时提示回退保存到全局 `config.toml`；位于受 UAC 保护的本地目录（如 `Program Files`）时支持**原地按需提权写入/删除** `.lep.toml`，不关闭编辑窗口。
-- **TOML 配置与多语言**：使用人类可读的 `config.toml` 与 `<程序>.lep.toml`，内置简体中文、English、日本語语言包（`locales/*.toml`），支持自定义扩展。
-- **默认挡位开箱即用**：默认注册表重定向 2 档（高级）、界面语言模拟 1 档（Win32 API 模拟），预置日本语、简体中文、繁體中文 (台灣)、한국어四套配置。
+程式向系統查詢字碼頁時，得到的仍然是 950；CP-UAO 只是選單上的顯示名稱。
 
-<img src="img/menu_win11.png" width="520" alt="Windows 11 Context Menu" />
+想用別的字碼表，可以在 `config.toml` 的設定檔裡指定：
 
-<img src="img/menu_classic.png" width="520" alt="Classic Context Menu" />
+```toml
+code_page_file = "c_uao.nls"   # 相對路徑以 LEP.exe 所在資料夾為準
+```
 
-> **提示（Windows on ARM）**：在 Windows on ARM 设备上转区 x86 程序时，需要为 `LEPHelper_x86.exe` 和目标 x86 程序开启「禁用混合执行模式」。
+檔案必須是 Windows `.nls` 格式，且字碼頁與該地區的 ANSI 字碼頁相同。檔案遺失或格式不符時，程式不會啟動，並顯示錯誤訊息。
 
-<img src="img/Disable_Mixed_Execution_Mode.png" width="450" alt="Disable Mixed Execution Mode" />
+## 已知限制
 
-> **提示（老版 InstallShield 安装程序乱码 / `????`）**：部分老游戏使用的 InstallShield InstallScript MSI 安装程序（`ScriptDriven=1`）会通过 COM `LocalServer32` 由系统 `svchost.exe` 拉起进程外宿主 `IDriver.exe`，脱离 `setup.exe` 进程树，导致向导中的半角片假名在 GBK 下全部变成 `?`。可先用 LEP 提前拉起带 `-Embedding` 参数的 `IDriver.exe`（版本号目录如 `7` 视具体安装器而定，权限需与 `setup.exe` 一致），再运行 `setup.exe`：
->
-> ```powershell
-> LEP.exe run --profile "日本语" --admin "C:\Program Files (x86)\Common Files\InstallShield\Driver\7\Intel 32\IDriver.exe" -- -Embedding
-> ```
+- **自帶字碼表的程式**：不使用系統的字碼表，因此不受影響。如：.NET、Firefox、Safari 等。
+- **直接以 Unicode 處理文字的程式**：不經過系統的字碼轉換，用不用都一樣。
+- **缺字**：UAO 只負責轉碼。字型裡沒有的字，Windows 通常會自動借用其他字型顯示，ANSI 程式也適用；但自行繪字或自帶點陣字型的程式（例如部分遊戲）仍可能缺字。
+- **驗證範圍**：目前只在 Windows 11 測試過，而且只測過檢測程式，歡迎回報實際舊程式的使用結果。
+- **與官方版 LEP 並存**：兩者共用右鍵選單的登錄位置，後安裝的會取代先安裝的。
+- 沒有 Microsoft Store 版，也沒有提供 WinUI 3（Fluent）版。
+- **Windows 11 第一層右鍵選單**：本分支作者很窮，沒有買憑證，所以 GG。請按「顯示其他選項」，或直接 Shift＋右鍵。
 
-<img src="img/installshield_idriver_garbled.jpg" width="520" alt="InstallShield IDriver Garbled Example" />
-
----
-
-## 命令行用法
-
-`LEP.exe` 既是便携版 GUI 入口，也是完整的命令行启动器：
+## 命令列
 
 ```powershell
-# 使用指定全局配置启动程序（支持 -- 透传参数给目标）
-LEP.exe run --profile "日本语" "C:\Games\App.exe" -- --windowed
+# 用 UAO 執行程式，-- 之後的參數會傳給目標程式
+LEP.exe run --profile "繁體中文 UAO" "C:\Games\OldApp.exe" -- --windowed
 
-# 使用该程序指定名称的专属配置启动（支持单程序多专属配置）
-LEP.exe run --app-profile "窗口模式" "C:\Games\App.exe"
+# 臨時指定字碼表檔案
+LEP.exe run --locale zh-TW --nls "C:\Tables\my950.nls" "C:\Games\OldApp.exe"
 
-# 按优先级运行（程序首个专属配置 > 第一个全局配置）
-LEP.exe run "C:\Games\App.exe"
+# 建立捷徑
+LEP.exe shortcut "C:\Games\OldApp.exe" --profile "繁體中文 UAO" --out "$HOME\Desktop\OldApp.lnk"
 
-# 打开某程序的专属配置管理窗口
-LEP.exe manage "C:\Games\App.exe"
-
-# 创建指向 LEP 启动目标程序的 .lnk 快捷方式（支持 --profile 或 --app-profile）
-LEP.exe shortcut "C:\Games\App.exe" --profile "日本语" --out "C:\Users\Me\Desktop\App.lnk"
-
-# 列出所有全局配置
+# 列出設定檔、安裝與移除右鍵選單
 LEP.exe list-profiles
-
-# 注册 / 卸载右键菜单（默认当前用户经典菜单；--all-users 所有用户；--win11 为 Win11 一级稀疏包菜单）
 LEP.exe install
-LEP.exe install --win11
 LEP.exe uninstall
+
+# 檢測 UAO 是否有效：結束代碼 0 為有效，1 為無效
+LEP.exe run --wait --profile "繁體中文 UAO" .\UAO-Test.exe -- --check
 ```
 
----
+完整選項請執行 `LEP.exe --help`。
 
-## 仓库结构
+## 與上游的差異
 
-- `LEPCommon/`：共享 C++23 模块（TOML 配置、系统区域/时区枚举、多语言、快捷方式、进程启动器）。
-- `LEP/`：原生主程序 `LEP.exe`（Win32 GUI、CLI、WinHTTP GitHub Release 更新检查、右键菜单安装器）。
-- `LEPWinUI/`：Fluent 2 前端 `LEPWinUI.exe`（WinUI 3 + .NET 10 + Mica，用于 Microsoft Store 版与 Fluent 便携版）。
-- `LEPShellExt/`：原生 COM `IExplorerCommand` 右键菜单扩展 `LEPShellExt.dll`（运行直达 `LEP.exe`，UI 自动路由至 `LEPWinUI.exe` 或 `LEP.exe`）。
-- `LEPHelper/`：轻量 32 位启动桥接器 `LEPHelper_x86.exe`（仅链接 `kernel32.dll`，负责调用 `LoaderDll_x86.dll`）。
-- `assets/`：程序图标、PerMonitorV2 / LongPath 清单与 `locales/*.toml` 语言文件。
-- `packaging/`：Win11 稀疏包（`AppxManifest.sparse.xml`）、Microsoft Store（`AppxManifest.store.xml`）清单及图标资产。
+自 2026-12-25 起，以上游 3.0.3 為基礎修改：
 
----
+- 核心可為個別程式載入自訂 `.nls` 字碼表（[LocaleEmulatorPlus-Core 分支](https://github.com/s793016/LocaleEmulatorPlus-Core)，LEPB v5）
+- 新增 `code_page_file` 設定、`--nls` 選項，以及地區清單裡的「補完計畫」
+- 附上 UAO 字碼表 `c_uao.nls` 與檢測程式 `UAO-Test.exe`
+- 新增繁體中文介面
+- 「檢查更新」改為查詢本專案；版本號格式為 `<上游版本>-uao.<修訂號>`
 
-## 从源码构建
+其他功能與上游相同，詳見[上游說明](https://github.com/julixian/LocaleEmulatorPlus#readme)。
 
-### 环境要求
+## 原始碼結構
 
-- Windows x64，Python 3.10+
-- [mcpp](https://github.com/mcpp-community/mcpp)（自动管理 `llvm@23.1.3` 工具链与 `julixian.tomlkitpp` 依赖）
-- Visual Studio（MSVC v143 / `14.44` sysroot，兼容 Windows 7）及 Windows 10/11 SDK（含 `makeappx.exe`、`signtool.exe`）
-- .NET 10 SDK（仅构建 WinUI 3 Fluent 版 `--store-msix` / `--fluent-zip` 时需要）
-- 相邻目录的 [LocaleEmulatorPlus-Core](https://github.com/julixian/LocaleEmulatorPlus-Core) 构建产物（`out/x86` 与 `out/x64`），也可通过 `--core-dir` 或 `CORE_DIR` 指定
+- `LEP/`：主程式 `LEP.exe`（視窗介面、命令列、右鍵選單安裝、檢查更新）
+- `LEPCommon/`：共用模組（設定、地區清單、多語言、啟動器）
+- `LEPShellExt/`：右鍵選單 `LEPShellExt.dll`
+- `LEPHelper/`：啟動 32 位元程式用的 `LEPHelper_x86.exe`
+- `UAOTest/`：檢測程式 `UAO-Test.exe`
+- `assets/`：圖示、語言檔與 `c_uao.nls`
+- `tools/msvc/`：本分支的建置腳本
+- `LEPWinUI/`、`packaging/`：上游的 WinUI 3 與 Store 版原始碼，本分支保留但不發行
 
-### 构建命令
+## 建置
+
+需要 Windows x64、Python 3.10+、Git、Visual Studio 2022 Build Tools（MSVC 14.44）與 Windows SDK 10.0.26100。把 [LocaleEmulatorPlus-Core 分支](https://github.com/s793016/LocaleEmulatorPlus-Core) 放在本專案旁邊，資料夾名稱為 `LocaleEmulatorPlus-Core`，然後執行：
 
 ```powershell
-# 构建原生便携版（含 Win11 稀疏包与便携 zip）
-python .\build.py --profile release --zip
-
-# 全量构建：原生便携 zip + Fluent 便携 zip + Microsoft Store MSIX
-python .\build.py --profile release --store-msix --fluent-zip --zip
-
-# 仅修改 LEPWinUI 时，复用已有原生产物快速重打 Store MSIX 与 Fluent 便携版
-python .\build.py --skip-native --store-msix --fluent-zip
-
-# 开发期快速构建（跳过 LTO 与稀疏包）
-python .\build.py --profile fast-release --skip-sparse
+powershell -ExecutionPolicy Bypass -File tools\msvc\setup.ps1   # 只需一次；路徑不同時加 -VsRoot、-KitsRoot
+python -X utf8 tools\msvc\build_core.py
+python -X utf8 tools\msvc\build_gui.py
+python -X utf8 tools\msvc\package.py
 ```
 
-主要构建产物：
+成品在 `out\`。程式內寫死的簡體訊息會在建置時由 `zhtw.py` 轉成繁體，原始碼保持和上游一致。`zh-TW.toml` 也是由它產生，用詞請改 `zhtw.py`。上游的 `build.py`（mcpp）仍保留，但本分支沒有用它建置過。
 
-- `out/dist/`：原生便携版可直接运行目录（`LEP.exe`、`LEPShellExt.dll`、`LEPHelper_x86.exe`、`LEPShellExt.msix` / `.cer`、`Assets/`、`locales/` 及 4 个 Core DLL）
-- `out/fluent-dist/`：Fluent 便携版可直接运行目录（在 `out/dist/` 基础上合并自包含 `LEPWinUI.exe` 及运行库）
-- `out/LocaleEmulatorPlus-<version>-x64.zip`：原生 Win32 便携版压缩包
-- `out/LocaleEmulatorPlus-<version>-Fluent-x64.zip`：WinUI 3 Fluent 便携版压缩包
-- `out/LocaleEmulatorPlus-<version>-x64.msix`：Microsoft Store 未签名提交包（含 `LEPWinUI.exe` 与完整原生引擎）
+## 授權
 
----
+本專案與上游相同，採用 [GNU GPL v3.0](LICENSE.txt)（`GPL-3.0-or-later`）。隱私說明見 [PRIVACY.md](PRIVACY.md)。
 
-## 许可证与隐私
+- 上游：[LocaleEmulatorPlus](https://github.com/julixian/LocaleEmulatorPlus)、[LocaleEmulatorPlus-Core](https://github.com/julixian/LocaleEmulatorPlus-Core)，作者 julixian。想贊助原作者，請見上游說明頁。
+- 更早的源頭：[Locale Emulator](https://github.com/xupefei/Locale-Emulator)、[Locale Emulator Core](https://github.com/xupefei/Locale-Emulator-Core)，作者 xupefei。
 
-- 开源协议：[GNU General Public License v3.0](LICENSE.txt)（`GPL-3.0-or-later`）
-- 隐私政策：[PRIVACY.md](PRIVACY.md)（纯本地运行，不收集任何用户数据）
-
-## 乞讨
-
-从原分支那里继承修复并彻底重写消耗了我大量的精力（和 token orz），如果你愿意大发慈悲帮我回点血，我可以艾特[某位大神](https://github.com/SuQiandYing)或者它的星怒们给你们免费卖屁股()。
-
-![donate](img/donate.png?raw=true)
-
-Paypal: [paypal.me/julixian](https://www.paypal.com/paypalme/julixian)
+本分支的問題請勿回報給上游。

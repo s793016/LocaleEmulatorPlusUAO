@@ -14,6 +14,10 @@ std::wstring I18n::detectSystemLanguage()
     const LANGID langId = GetUserDefaultUILanguage();
     const WORD primary = PRIMARYLANGID(langId);
     if (primary == LANG_CHINESE) {
+        const WORD sub = SUBLANGID(langId);
+        if (sub == SUBLANG_CHINESE_TRADITIONAL || sub == SUBLANG_CHINESE_HONGKONG || sub == SUBLANG_CHINESE_MACAU) {
+            return L"zh-TW";
+        }
         return L"zh-CN";
     }
     if (primary == LANG_JAPANESE) {
@@ -77,6 +81,7 @@ std::vector<LanguageOption> I18n::availableLanguages(const fs::path& appDir)
     std::vector<LanguageOption> options = {
         { L"auto",  L"Auto / 跟随系统" },
         { L"zh-CN", L"简体中文 (zh-CN)" },
+        { L"zh-TW", L"繁體中文 (zh-TW)" },
         { L"en-US", L"English (en-US)" },
         { L"ja-JP", L"日本語 (ja-JP)" },
     };

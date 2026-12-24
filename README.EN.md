@@ -1,154 +1,101 @@
-# LocaleEmulatorPlus
+# LocaleEmulatorPlusUAO
 
-[简体中文](README.md) | English
+[繁體中文](README.md) | English
 
-<img src="img/icon.png" width="128" alt="LocaleEmulatorPlus" />
+<img src="img/icon.png" width="128" alt="LocaleEmulatorPlusUAO" />
 
-LocaleEmulatorPlus (LEP) is a per-application locale, code-page, font, UI-language, and time-zone emulation launcher for Windows.
+Run legacy Big5 programs with the **Unicode-At-On (UAO)** code page table, without replacing system files or rebooting.
 
-Starting with 3.0.0, all legacy .NET Framework components have been replaced with a **pure native C++23** core (`/MT` statically linked, zero runtime dependencies), shipped in three editions: **Microsoft Store (Fluent / WinUI 3)**, **Fluent Portable (WinUI 3)**, and **Native Win32 Portable**. The native injection core lives in [LocaleEmulatorPlus-Core](https://github.com/julixian/LocaleEmulatorPlus-Core).
+This is a fork of [LocaleEmulatorPlus](https://github.com/julixian/LocaleEmulatorPlus) (LEP), which runs individual programs under a chosen locale, code page, font, UI language and time zone. The fork adds per-program custom code page tables, and ships the UAO table and a Traditional Chinese interface.
 
-Derived from the original [Locale Emulator](https://github.com/xupefei/Locale-Emulator) and [Locale Emulator Core](https://github.com/xupefei/Locale-Emulator-Core).
+| Stock CP950 | UAO |
+| :---: | :---: |
+| <img src="img/uao_test_off.png" width="420" alt="Stock table: Japanese and some Han characters are missing" /> | <img src="img/uao_test_on.png" width="420" alt="UAO table: both rows match" /> |
 
----
+## Why
 
-## Editions at a Glance
+UAO used to be installed by replacing the system's `c_950.nls`. Windows protects its system files more and more strictly, which makes that risky to install and awkward to remove.
 
-All three editions share the same native components (`LEP.exe` launcher, `LEPShellExt.dll`, `LEPHelper_x86.exe`, Core DLLs), TOML configuration format, and language packs. Launching a target from the context menu always invokes `LEP.exe` directly without starting the WinUI 3 frontend.
+This project gives the UAO table only to the program you launch through it. System files and other programs are untouched. 32-bit and 64-bit programs are supported, and child processes inherit the table.
 
-| Feature | Microsoft Store (Fluent / WinUI 3) | Fluent Portable (WinUI 3) | Native Portable (Win32) |
-| :--- | :--- | :--- | :--- |
-| **OS Support** | Windows 10 (2004+) / Windows 11 (x64) | Windows 10 (2004+) / Windows 11 (x64) | Windows 7 SP1 – Windows 11 (x64) |
-| **UI & Footprint** | WinUI 3 + Mica backdrop, automatic light/dark | WinUI 3 + Mica, self-contained runtime, ~`67 MB` zip | Pure Win32, ~`1.6 MB` zip, zero dependencies |
-| **Win11 Top-Level Menu** | Managed automatically by Microsoft Store | One-click install (bundled MSIX sparse package) | One-click install (bundled MSIX sparse package) |
-| **Config Location** | `%LOCALAPPDATA%\Packages\...\LocalState\config.toml` | Alongside `LEPWinUI.exe` (falls back to LocalAppData if read-only) | Alongside `LEP.exe` (falls back to LocalAppData if read-only) |
-| **Updates** | Automatic via Microsoft Store | Manual GitHub Releases check in Settings | Manual GitHub Releases check in Settings |
+## Usage
 
-### Screenshots
+1. Download the archive from [Releases](https://github.com/s793016/LocaleEmulatorPlusUAO/releases) and extract it to a permanent folder.
+2. Run `LEP.exe` and install the context menu for the current user.
+3. Right-click a program → `Locale Emulator Plus UAO` → run with "繁體中文 UAO". On Windows 11, choose "Show more options" first.
 
-**WinUI 3 Fluent Edition (Microsoft Store / Fluent Portable)**
+<img src="img/menu_uao.png" width="560" alt="Context menu" />
 
-<img src="img/ui_fluent_en.png" width="760" alt="LocaleEmulatorPlus WinUI 3 Fluent UI" />
+To check that it works, launch the bundled `UAO-Test.exe` the same way. The top row is a picture; the bottom row is text converted by the Windows ANSI API. If they match, UAO is active.
 
-**Native Portable Edition (Win32)**
+In your own profiles, pick **繁體中文 (補完計畫) [zh-TW | CP-UAO]** as the region. Programs still see code page 950; CP-UAO is only a display name.
 
-<img src="img/ui_win32.png" width="680" alt="LocaleEmulatorPlus Native Win32 UI" />
+<img src="img/ui_uao.png" width="680" alt="Profile editor" />
 
----
+To use another table, set it in `config.toml`:
 
-## Highlights
+```toml
+code_page_file = "c_uao.nls"   # relative to the folder containing LEP.exe
+```
 
-- **x64 host, x64 + x86 targets**: Main launcher and shell extension are x64 native; 32-bit applications are bridged seamlessly via the minimal `LEPHelper_x86.exe` helper.
-- **Full Explorer context menu coverage (Win7 – Win11)**: Native COM `IExplorerCommand` supporting classic menus and modern Windows 11 top-level menus (including automatic promotion in Windows 11 26H2 *Personalization → Context menu*).
-- **Clean per-application profile workflow**:
-  - Dynamic context menu: shows only *"Create a profile for this app..."* when none exists, switching to *"Run with this app's profile"* and *"Edit this app's profile..."* once configured.
-  - Strictly separated **Save**, **Save & Run**, and **Create Shortcut** actions — saving never unexpectedly launches the target.
-  - Read-only media (mounted ISOs / optical drives) prompt to fall back into global `config.toml`; UAC-protected local folders (e.g. `Program Files`) support **in-place elevated write/delete** of `.lep.toml` without closing or restarting the editor.
-- **Human-readable TOML & Localization**: `config.toml` and `<app>.lep.toml`, with built-in `zh-CN`, `en-US`, and `ja-JP` language packs (`locales/*.toml`).
-- **Sensible defaults**: Registry redirection level 2 (Advanced) and UI language hook level 1 (Win32 APIs), with preset Japanese, Simplified Chinese, Traditional Chinese (Taiwan), and Korean profiles.
+It must be a Windows `.nls` file for the same code page as the locale's ANSI code page. If the file is missing or invalid, the program is not started and an error is shown.
 
-<img src="img/menu_win11.png" width="520" alt="Windows 11 Context Menu" />
+## Limitations
 
-<img src="img/menu_classic.png" width="520" alt="Classic Context Menu" />
+- Programs that bring their own code page tables, such as .NET, Firefox and Safari, do not use the system tables and are not affected.
+- Programs that handle text as Unicode never use the system conversion, so nothing changes for them.
+- UAO only converts text. When a font lacks a character, Windows usually borrows it from another font, for ANSI programs too. Programs that draw their own text or ship bitmap fonts, such as some games, may still miss characters.
+- So far tested only on Windows 11, and only with test programs. Reports on real legacy programs are welcome.
+- The context menu shares its registry location with official LEP; the one installed last wins.
+- There is no Microsoft Store edition, and no WinUI 3 (Fluent) build is provided.
+- Windows 11 top-level context menu: the author of this fork is too broke to buy a certificate, so GG. Use "Show more options" or Shift + right-click instead.
 
-> **Note (Windows on ARM)**: When running x86 applications under locale emulation on Windows on ARM, enable *"Disable hybrid execution mode"* (`禁用混合执行模式`) for both `LEPHelper_x86.exe` and the target x86 executable.
-
-<img src="img/Disable_Mixed_Execution_Mode.png" width="450" alt="Disable Mixed Execution Mode" />
-
-> **Note (Legacy InstallShield installers showing `????`)**: Older InstallShield InstallScript MSI installers (`ScriptDriven=1`) activate the out-of-process COM server `IDriver.exe` via `svchost.exe` (DcomLaunch), outside `setup.exe`'s process tree—causing half-width katakana in wizard dialogs to turn into `?` on non-Japanese hosts. Pre-launch `IDriver.exe` with `-Embedding` under LEP first (adjust the driver version folder such as `7` as needed, matching `setup.exe`'s elevation level), then run `setup.exe`:
->
-> ```powershell
-> LEP.exe run --profile "日本语" --admin "C:\Program Files (x86)\Common Files\InstallShield\Driver\7\Intel 32\IDriver.exe" -- -Embedding
-> ```
-
-<img src="img/installshield_idriver_garbled.jpg" width="520" alt="InstallShield IDriver Garbled Example" />
-
----
-
-## CLI Usage
-
-`LEP.exe` serves as both the portable GUI and the full CLI launcher:
+## Command line
 
 ```powershell
-# Launch with a named global profile (arguments after -- are forwarded to the target)
-LEP.exe run --profile "日本语" "C:\Games\App.exe" -- --windowed
-
-# Launch with a named per-application profile (multiple profiles per app supported)
-LEP.exe run --app-profile "Windowed" "C:\Games\App.exe"
-
-# Launch using the app's first dedicated profile, or fall back to the first global profile
-LEP.exe run "C:\Games\App.exe"
-
-# Open the per-application profile manager
-LEP.exe manage "C:\Games\App.exe"
-
-# Create a .lnk shortcut launching through LEP (supports --profile or --app-profile)
-LEP.exe shortcut "C:\Games\App.exe" --profile "日本语" --out "C:\Users\Me\Desktop\App.lnk"
-
-# List global profiles
+LEP.exe run --profile "繁體中文 UAO" "C:\Games\OldApp.exe" -- --windowed
+LEP.exe run --locale zh-TW --nls "C:\Tables\my950.nls" "C:\Games\OldApp.exe"
+LEP.exe shortcut "C:\Games\OldApp.exe" --profile "繁體中文 UAO" --out "$HOME\Desktop\OldApp.lnk"
 LEP.exe list-profiles
-
-# Register / remove context menu (default: classic current user; --all-users; --win11 for sparse package)
 LEP.exe install
-LEP.exe install --win11
 LEP.exe uninstall
+
+# Exit code 0 = UAO active, 1 = not active
+LEP.exe run --wait --profile "繁體中文 UAO" .\UAO-Test.exe -- --check
 ```
 
----
+Run `LEP.exe --help` for all options.
 
-## Repository Layout
+## Changes from upstream
 
-- `LEPCommon/`: Shared C++23 modules (TOML config, system locale/timezone enumeration, i18n, shortcuts, launcher).
-- `LEP/`: Native `LEP.exe` (Win32 GUI, CLI, WinHTTP GitHub Releases update check, context-menu installer).
-- `LEPWinUI/`: Fluent 2 frontend `LEPWinUI.exe` (WinUI 3 + .NET 10 + Mica; shared by Microsoft Store and Fluent Portable editions).
-- `LEPShellExt/`: Native COM `IExplorerCommand` shell extension (`LEPShellExt.dll`; runs targets via `LEP.exe` and routes UI actions to `LEPWinUI.exe` when present).
-- `LEPHelper/`: Minimal 32-bit launch bridge (`LEPHelper_x86.exe`, imports `kernel32.dll` only) to invoke `LoaderDll_x86.dll`.
-- `assets/`: Application icon, PerMonitorV2/LongPath manifest, and `locales/*.toml` translations.
-- `packaging/`: Win11 sparse package (`AppxManifest.sparse.xml`), Microsoft Store (`AppxManifest.store.xml`) manifests, and visual assets.
+Modified since 2026-12-25, based on upstream 3.0.3:
 
----
+- The core can load a custom `.nls` table per program ([LocaleEmulatorPlus-Core fork](https://github.com/s793016/LocaleEmulatorPlus-Core), LEPB v5)
+- New `code_page_file` setting, `--nls` option, and UAO entry in the region list
+- Bundled UAO table `c_uao.nls` and checker `UAO-Test.exe`
+- Traditional Chinese interface
+- The update check queries this repository; versions look like `<upstream version>-uao.<revision>`
 
-## Building from Source
+Everything else works as in upstream; see the [upstream README](https://github.com/julixian/LocaleEmulatorPlus#readme). `LEPWinUI/` and `packaging/` are kept from upstream but not released here.
 
-### Requirements
+## Building
 
-- Windows x64, Python 3.10+
-- [mcpp](https://github.com/mcpp-community/mcpp) (manages `llvm@23.1.3` and `julixian.tomlkitpp`)
-- Visual Studio with MSVC v143 (`14.44`) sysroot (for Windows 7 compatibility) and Windows 10/11 SDK (`makeappx.exe`, `signtool.exe`)
-- .NET 10 SDK (only needed when building WinUI 3 Fluent editions via `--store-msix` / `--fluent-zip`)
-- Prebuilt [LocaleEmulatorPlus-Core](https://github.com/julixian/LocaleEmulatorPlus-Core) DLLs in `../LocaleEmulatorPlus-Core/out/{x86,x64}` (or pass `--core-dir` / `CORE_DIR`)
-
-### Commands
+You need Windows x64, Python 3.10+, Git, Visual Studio 2022 Build Tools (MSVC 14.44) and Windows SDK 10.0.26100. Place the [LocaleEmulatorPlus-Core fork](https://github.com/s793016/LocaleEmulatorPlus-Core) next to this repository as `LocaleEmulatorPlus-Core`, then run:
 
 ```powershell
-# Build native portable release (including Win11 sparse package and zip)
-python .\build.py --profile release --zip
-
-# Full build: native portable zip + Fluent portable zip + Microsoft Store MSIX
-python .\build.py --profile release --store-msix --fluent-zip --zip
-
-# Fast WinUI 3 rebuild reusing existing native binaries
-python .\build.py --skip-native --store-msix --fluent-zip
-
-# Fast development build (no LTO, skip sparse package)
-python .\build.py --profile fast-release --skip-sparse
+powershell -ExecutionPolicy Bypass -File tools\msvc\setup.ps1   # once; add -VsRoot / -KitsRoot if installed elsewhere
+python -X utf8 tools\msvc\build_core.py
+python -X utf8 tools\msvc\build_gui.py
+python -X utf8 tools\msvc\package.py
 ```
 
-Outputs:
+The result is in `out\`. Hard-coded Simplified Chinese messages are converted to Traditional Chinese at build time by `zhtw.py`, so the sources stay close to upstream. Upstream's `build.py` (mcpp) is kept but has not been used for this fork.
 
-- `out/dist/`: Ready-to-run native portable directory (`LEP.exe`, `LEPShellExt.dll`, `LEPHelper_x86.exe`, `LEPShellExt.msix`/`.cer`, `Assets/`, `locales/`, and the 4 Core DLLs)
-- `out/fluent-dist/`: Ready-to-run Fluent portable directory (`out/dist/` merged with self-contained `LEPWinUI.exe` and runtime)
-- `out/LocaleEmulatorPlus-<version>-x64.zip`: Native Win32 portable archive
-- `out/LocaleEmulatorPlus-<version>-Fluent-x64.zip`: WinUI 3 Fluent portable archive
-- `out/LocaleEmulatorPlus-<version>-x64.msix`: Unsigned Microsoft Store submission package (bundles `LEPWinUI.exe` + full native engine)
+## License
 
----
+[GNU GPL v3.0](LICENSE.txt) (`GPL-3.0-or-later`), same as upstream. See [PRIVACY.md](PRIVACY.md) for privacy.
 
-## License & Privacy
+- Upstream: [LocaleEmulatorPlus](https://github.com/julixian/LocaleEmulatorPlus) and [LocaleEmulatorPlus-Core](https://github.com/julixian/LocaleEmulatorPlus-Core) by julixian. To support the original author, see the upstream README.
+- Origin: [Locale Emulator](https://github.com/xupefei/Locale-Emulator) and [Locale Emulator Core](https://github.com/xupefei/Locale-Emulator-Core) by xupefei.
 
-- License: [GNU General Public License v3.0](LICENSE.txt) (`GPL-3.0-or-later`)
-- Privacy Policy: [PRIVACY.md](PRIVACY.md) (100% local, zero data collection)
-
-## Buy me a coffee
-
-Paypal: [paypal.me/julixian](https://www.paypal.com/paypalme/julixian)
+Please do not report issues with this fork to upstream.

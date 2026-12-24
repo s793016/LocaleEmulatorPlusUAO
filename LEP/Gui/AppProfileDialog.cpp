@@ -140,7 +140,9 @@ namespace
 
         const LRESULT locIdx = SendMessageW(ctx.localeCombo, CB_GETCURSEL, 0, 0);
         if (locIdx >= 0 && (size_t)locIdx < ctx.pLocales->size()) {
-            p.locale = (*ctx.pLocales)[(size_t)locIdx].localeName;
+            const LocaleEntry& loc = (*ctx.pLocales)[(size_t)locIdx];
+            p.codePageFile = codePageFileForSelection(*ctx.pLocales, loc, p.locale, p.codePageFile);
+            p.locale = loc.localeName;
         }
         const LRESULT tzIdx = SendMessageW(ctx.tzCombo, CB_GETCURSEL, 0, 0);
         if (tzIdx >= 0 && (size_t)tzIdx < ctx.pTimezones->size()) {
@@ -172,7 +174,7 @@ namespace
 
         setControlText(ctx.nameEdit, p.name);
 
-        const int selectedLoc = findLocaleIndex(*ctx.pLocales, p.locale);
+        const int selectedLoc = findLocaleIndex(*ctx.pLocales, p.locale, p.codePageFile);
         SendMessageW(ctx.localeCombo, CB_SETCURSEL, (WPARAM)selectedLoc, 0);
 
         int selectedTz = -1;

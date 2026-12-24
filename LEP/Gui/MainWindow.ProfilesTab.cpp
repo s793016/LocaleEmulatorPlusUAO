@@ -164,7 +164,7 @@ void MainWindow::loadSelectedProfileToForm()
     const auto& p = m_config.profiles[(size_t)m_selectedProfileIndex];
     setControlText(m_profNameEdit, p.name);
 
-    const int locSel = findLocaleIndex(m_locales, p.locale);
+    const int locSel = findLocaleIndex(m_locales, p.locale, p.codePageFile);
     SendMessageW(m_profLocaleCombo, CB_SETCURSEL, (WPARAM)locSel, 0);
 
     int tzSel = -1;
@@ -294,7 +294,9 @@ bool MainWindow::handleProfilesCommand(const WORD id, const WORD notifyCode)
         auto& p = m_config.profiles[(size_t)m_selectedProfileIndex];
         p.name = newName;
         if (const LRESULT idx = SendMessageW(m_profLocaleCombo, CB_GETCURSEL, 0, 0); idx >= 0 && (size_t)idx < m_locales.size()) {
-            p.locale = m_locales[(size_t)idx].localeName;
+            const LocaleEntry& loc = m_locales[(size_t)idx];
+            p.codePageFile = codePageFileForSelection(m_locales, loc, p.locale, p.codePageFile);
+            p.locale = loc.localeName;
         }
         if (const LRESULT idx = SendMessageW(m_profTzCombo, CB_GETCURSEL, 0, 0); idx >= 0 && (size_t)idx < m_timezones.size()) {
             p.timezone = m_timezones[(size_t)idx].id;

@@ -33,6 +33,7 @@ struct LocaleEntry
     uint32_t ansiCodePage = 0;
     uint32_t oemCodePage = 0;
     uint32_t fontCharset = 0;
+    std::wstring codePageFile; // 非空时表示使用随附码表的附加条目（如 UAO）
 };
 
 struct TimezoneEntry
@@ -83,7 +84,13 @@ std::vector<CoreComponentStatus> inspectCoreComponents(const fs::path& appDir);
 uint32_t charsetFromAnsiCodePage(uint32_t ansiCodePage);
 std::optional<LocaleEntry> resolveLocaleDetails(std::wstring_view localeName);
 std::vector<LocaleEntry> enumerateLocales();
-int findLocaleIndex(std::span<const LocaleEntry> locales, std::wstring_view localeName);
+int findLocaleIndex(std::span<const LocaleEntry> locales, std::wstring_view localeName, std::wstring_view codePageFile = {});
+// 用户选中 selected 后应保存的码表：附加条目带自己的码表；手动填写且不在列表中的码表在区域未变时保留
+std::wstring codePageFileForSelection(
+    std::span<const LocaleEntry> locales,
+    const LocaleEntry& selected,
+    std::wstring_view previousLocale,
+    std::wstring_view previousFile);
 std::vector<TimezoneEntry> enumerateTimezones();
 
 NAMESPACE_END(lep)

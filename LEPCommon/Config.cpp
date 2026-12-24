@@ -6,6 +6,7 @@ module;
 module LEPCommon.Config;
 
 import LEPCommon.StringUtils;
+import LEPCommon.SystemInfo;
 
 NAMESPACE_BEGIN(lep)
 
@@ -64,6 +65,9 @@ namespace
         if (const auto v = tomlkit::tryFind<std::string>(tbl, "daylight_name_override")) {
             p.daylightNameOverride = utf82Wide(*v);
         }
+        if (const auto v = tomlkit::tryFind<std::string>(tbl, "code_page_file")) {
+            p.codePageFile = utf82Wide(*v);
+        }
         return p;
     }
 
@@ -104,6 +108,9 @@ namespace
         }
         if (!p.daylightNameOverride.empty()) {
             tbl["daylight_name_override"] = wide2Utf8(p.daylightNameOverride);
+        }
+        if (!p.codePageFile.empty()) {
+            tbl["code_page_file"] = wide2Utf8(p.codePageFile);
         }
         return tbl;
     }
@@ -192,7 +199,16 @@ GlobalConfig createDefaultGlobalConfig()
     zhTw.locale = L"zh-TW";
     zhTw.timezone = L"Taipei Standard Time";
     zhTw.showInMainMenu = false;
-    cfg.profiles.push_back(std::move(zhTw));
+    cfg.profiles.push_back(zhTw);
+
+    // 随附 UAO 码表时，额外提供使用该码表的繁体中文配置
+    std::error_code ec;
+    if (fs::is_regular_file(getAppDirectory() / L"c_uao.nls", ec)) {
+        zhTw.name = L"繁體中文 UAO";
+        zhTw.codePageFile = L"c_uao.nls";
+        zhTw.showInMainMenu = true;
+        cfg.profiles.push_back(std::move(zhTw));
+    }
 
     Profile koKr = createDefaultProfile(L"한국어");
     koKr.locale = L"ko-KR";
@@ -252,7 +268,7 @@ std::expected<void, std::wstring> saveGlobalConfig(const fs::path& configPath, c
     }
     else {
         doc["version"] = wide2Utf8(LEP_APP_VERSION_WSTR);
-        doc["version"].addLeadingComment("Locale Emulator Plus 全局配置文件（UTF-8 TOML）");
+        doc["version"].addLeadingComment("Locale Emulator Plus UAO 全局配置文件（UTF-8 TOML）");
     }
 
     doc["version"] = wide2Utf8(LEP_APP_VERSION_WSTR);
@@ -402,7 +418,7 @@ std::expected<fs::path, std::wstring> saveAppProfilesToFile(
     }
     else {
         doc["version"] = wide2Utf8(LEP_APP_VERSION_WSTR);
-        doc["version"].addLeadingComment("Locale Emulator Plus 程序专属配置文件");
+        doc["version"].addLeadingComment("Locale Emulator Plus UAO 程序专属配置文件");
     }
 
     doc["version"] = wide2Utf8(LEP_APP_VERSION_WSTR);

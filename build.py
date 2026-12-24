@@ -16,8 +16,8 @@ import zipfile
 
 
 kScriptRoot = Path(__file__).resolve().parent
-kVersion = "3.0.3"
-kZipRootName = "LocaleEmulatorPlus"
+kVersion = "3.0.3-uao.1"
+kZipRootName = "LocaleEmulatorPlusUAO"
 kDefaultSdkRoot = Path(r"C:\Program Files (x86)\Windows Kits\10")
 kDefaultSdkVersion = "10.0.26100.0"
 kPublisher = "CN=LocaleEmulatorPlus"
@@ -190,7 +190,7 @@ def mergeDistInto(distDir: Path, targetDir: Path, skipNames: set[str]) -> None:
 def buildStorePackage(distDir: Path, winuiOut: Path, sdkRoot: Path, sdkVersion: str, dryRun: bool) -> None:
     makeappx = findSdkTool(sdkRoot, sdkVersion, "makeappx.exe")
     stageDir = kScriptRoot / "out" / "store-stage"
-    msixOut = kScriptRoot / "out" / f"LocaleEmulatorPlus-{kVersion}-x64.msix"
+    msixOut = kScriptRoot / "out" / f"LocaleEmulatorPlusUAO-{kVersion}-x64.msix"
 
     if not dryRun:
         if stageDir.exists():
@@ -220,7 +220,7 @@ def packDirectoryToZip(srcDir: Path, zipPath: Path) -> None:
 
 def buildFluentPortable(distDir: Path, winuiOut: Path, dryRun: bool) -> Path:
     fluentDir = kScriptRoot / "out" / "fluent-dist"
-    zipPath = kScriptRoot / "out" / f"LocaleEmulatorPlus-{kVersion}-Fluent-x64.zip"
+    zipPath = kScriptRoot / "out" / f"LocaleEmulatorPlusUAO-{kVersion}-Fluent-x64.zip"
 
     if dryRun:
         print(f"[fluent-zip] would stage {fluentDir} and pack -> {zipPath}", flush=True)
@@ -252,7 +252,7 @@ def copyCoreDlls(coreDir: Path, distDir: Path, dryRun: bool) -> None:
 
 
 def createPortableZip(distDir: Path, dryRun: bool) -> Path:
-    zipPath = kScriptRoot / "out" / f"LocaleEmulatorPlus-{kVersion}-x64.zip"
+    zipPath = kScriptRoot / "out" / f"LocaleEmulatorPlusUAO-{kVersion}-x64.zip"
     if dryRun:
         print(f"[zip] would pack {distDir} -> {zipPath}", flush=True)
         return zipPath
@@ -270,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         distDir = kScriptRoot / "out" / "dist"
         if not options.skipNative:
-            print(f"=== Building LocaleEmulatorPlus {kVersion} ({options.profile}) ===", flush=True)
+            print(f"=== Building LocaleEmulatorPlusUAO {kVersion} ({options.profile}) ===", flush=True)
             runCommand(["mcpp", "build", "-p", "lep", "--profile", options.profile, "--static"],
                        kScriptRoot, options.dryRun)
             runCommand(["mcpp", "build", "-p", "lep-shell-ext", "--profile", options.profile, "--static"],
@@ -289,6 +289,7 @@ def main(argv: list[str] | None = None) -> int:
                 shutil.copy2(findBuiltArtifact(targetRoot, "x86_64-windows-msvc", "LEPShellExt.dll"), distDir / "LEPShellExt.dll")
                 shutil.copy2(findBuiltArtifact(targetRoot, "i686-windows-msvc", "LEPHelper_x86.exe"), distDir / "LEPHelper_x86.exe")
                 shutil.copytree(kScriptRoot / "assets" / "locales", distDir / "locales")
+                shutil.copy2(kScriptRoot / "assets" / "c_uao.nls", distDir / "c_uao.nls")
                 # 稀疏包通过 ExternalLocation 指向本目录，Windows 11 设置页会从 PackageRootFolder\Assets 加载图标
                 shutil.copytree(kScriptRoot / "packaging" / "Assets", distDir / "Assets")
 
